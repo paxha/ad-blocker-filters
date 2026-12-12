@@ -1,7 +1,8 @@
-# Publishes a new version of the list when you push a version tag:
+# Publishes a new version of the list, in either of two ways:
 #
-#   git tag v1.0.3
-#   git push origin v1.0.3
+#   - push a version tag:   git tag v1.0.3 && git push origin v1.0.3
+#   - or on GitHub: Actions > Release list > Run workflow, and enter 1.0.3
+#     (the tag is then created on the latest commit of main)
 #
 # The action fetches the sources again, adds our own entries from custom/,
 # checks and de-duplicates everything, and publishes two files:
@@ -19,6 +20,11 @@ name: Release list
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to publish, like 1.0.3"
+        required: true
 
 permissions:
   contents: read
@@ -41,13 +47,20 @@ jobs:
 
       - name: Check the tag
         id: tag
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
         run: |
-          tag="${GITHUB_REF_NAME}"
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            tag="v${INPUT_VERSION#v}"
+          else
+            tag="${GITHUB_REF_NAME}"
+          fi
           if ! [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
             echo "::error::Tags must look like v1.0.3, not $tag"
             exit 1
           fi
           echo "version=${tag#v}" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
       - name: Check the version is newer than the latest release
         env:
@@ -57,7 +70,7 @@ jobs:
           if [ -n "$latest" ]; then
             newest=$(printf '%s\n%s\n' "${latest#v}" "${{ steps.tag.outputs.version }}" | sort -V | tail -n1)
             if [ "$newest" != "${{ steps.tag.outputs.version }}" ] || [ "${latest#v}" = "${{ steps.tag.outputs.version }}" ]; then
-              echo "::error::${GITHUB_REF_NAME} is not newer than the latest release $latest. The app only updates to a higher version."
+              echo "::error::${{ steps.tag.outputs.tag }} is not newer than the latest release $latest. The app only updates to a higher version."
               exit 1
             fi
           fi
@@ -85,8 +98,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           count=$(python3 -c "import json; print(json.load(open('dist/version.json'))['list']['blocked'])")
-          gh release create "${GITHUB_REF_NAME}" dist/version.json dist/domains.txt \
-            --verify-tag \
-            --title "${GITHUB_REF_NAME}" \
+          tag="${{ steps.tag.outputs.tag }}"
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            where=(--target "$GITHUB_SHA")
+          else
+            where=(--verify-tag)
+          fi
+          gh release create "$tag" dist/version.json dist/domains.txt \
+            "${where[@]}" \
+            --title "$tag" \
             --notes "$count domains. ${{ steps.compare.outputs.summary }}" \
             --latest

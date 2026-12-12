@@ -39,12 +39,10 @@ it covers the domain and all its subdomains.
 ## Publishing a new version
 
 1. Change `custom/block.txt`, `custom/allow.txt` or `sources.json`, and commit.
-2. Tag the commit with the next version and push the tag:
-
-   ```sh
-   git tag v1.0.1
-   git push origin main v1.0.1
-   ```
+2. Publish it with the next version number, either way:
+   - push a tag: `git tag v1.0.1 && git push origin main v1.0.1`
+   - or on GitHub: **Actions → Release list → Run workflow**, enter `1.0.1`
+     (it tags the latest commit of `main`).
 
 3. The **Release list** action checks the tag (it must look like `vX.Y.Z` and be
    newer than the latest release), builds the list, and publishes two files:
