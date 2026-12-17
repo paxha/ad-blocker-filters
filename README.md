@@ -16,8 +16,10 @@ here updates every installed copy of the app within a few hours.
 | `sources.json` | The upstream lists we include, with their licence and copyright. |
 | `custom/block.txt` | Our own entries: domains to block. |
 | `custom/allow.txt` | Our own entries: domains that must never be blocked. |
+| `custom/hold.txt` | Domains EasyList and EasyPrivacy may not add, because blocking them breaks something. |
+| `custom/must-pass.txt` | Sites that must always work. A list that would block one is never published. |
 | `build.py` | Fetches the sources, checks and de-duplicates every entry, and writes `dist/domains.txt` and `dist/version.json`. |
-| `.github/workflows/release.yml` | Runs `build.py` and publishes a release when a version tag is pushed. |
+| `.github/workflows/release.yml` | Runs `build.py` and publishes a release every Monday, or when a version tag is pushed. |
 | `threat-sources.json`, `build_threats.py` | The sources and build script of the Scam Shield list. |
 | `.github/workflows/shield.yml` | Rebuilds and publishes the Scam Shield list every day. |
 | `LICENSE` | MIT licence for this repository. |
@@ -38,7 +40,17 @@ Entries from hosts-style sources are exact. Entries from adblock-style sources
 In `custom/block.txt` and `custom/allow.txt`, write one plain domain per line;
 it covers the domain and all its subdomains.
 
-## Publishing a new version
+## Weekly releases
+
+Every Monday the **Release list** action rebuilds the list from its sources
+and, if anything changed, publishes it with the next version number. It stops
+without publishing when a source looks broken, a site in
+`custom/must-pass.txt` would be blocked, or more than 15% of the list changed.
+A newly listed domain among the 5,000 most visited is left out and named in the
+release notes. To accept either, look at the changes and run the action by hand
+with "publish them even if they are large" ticked.
+
+## Publishing a new version by hand
 
 1. Change `custom/block.txt`, `custom/allow.txt` or `sources.json`, and commit.
 2. Publish it with the next version number, either way:
@@ -85,9 +97,13 @@ the *latest* release.
 
 ## Credits and licence
 
-This repository is released under the [MIT licence](LICENSE).
+The code and our own entries are released under the [MIT licence](LICENSE).
+The published `domains.txt` is adapted from EasyList, so from version 1.0.1 it
+is shared under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
 
-The list includes domains from these projects, each used under the MIT licence
+It includes domains from [EasyList and EasyPrivacy](https://easylist.to/), by
+The EasyList authors, used under CC BY-SA 3.0, and from these projects, each
+used under the MIT licence
 (full texts in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)):
 
 - [anudeepND/blacklist](https://github.com/anudeepND/blacklist): Copyright (c) 2018 Anudeep ND

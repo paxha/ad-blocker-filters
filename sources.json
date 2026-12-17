@@ -29,8 +29,70 @@
       "license": "MIT",
       "copyright": "Copyright 2021 Adguard Software Ltd",
       "min_count": 50
+    },
+    {
+      "id": "easylist-adservers",
+      "name": "EasyList (easylist_adservers.txt)",
+      "homepage": "https://easylist.to/",
+      "url": "https://raw.githubusercontent.com/easylist/easylist/master/easylist/easylist_adservers.txt",
+      "format": "adblock",
+      "license": "CC BY-SA 3.0",
+      "copyright": "The EasyList authors (https://easylist.to/)",
+      "min_count": 20000,
+      "exceptions": [
+        "https://raw.githubusercontent.com/easylist/easylist/master/easylist/easylist_allowlist.txt",
+        "https://raw.githubusercontent.com/easylist/easylist/master/easyprivacy/easyprivacy_allowlist.txt",
+        "https://raw.githubusercontent.com/easylist/easylist/master/easyprivacy/easyprivacy_allowlist_international.txt"
+      ]
+    },
+    {
+      "id": "easyprivacy-general",
+      "name": "EasyPrivacy (easyprivacy_trackingservers_general.txt)",
+      "homepage": "https://easylist.to/",
+      "url": "https://raw.githubusercontent.com/easylist/easylist/master/easyprivacy/easyprivacy_trackingservers_general.txt",
+      "format": "adblock",
+      "license": "CC BY-SA 3.0",
+      "copyright": "The EasyList authors (https://easylist.to/)",
+      "min_count": 250,
+      "exceptions": [
+        "https://raw.githubusercontent.com/easylist/easylist/master/easylist/easylist_allowlist.txt",
+        "https://raw.githubusercontent.com/easylist/easylist/master/easyprivacy/easyprivacy_allowlist.txt",
+        "https://raw.githubusercontent.com/easylist/easylist/master/easyprivacy/easyprivacy_allowlist_international.txt"
+      ]
+    },
+    {
+      "id": "easyprivacy-admiral",
+      "name": "EasyPrivacy (easyprivacy_trackingservers_admiral.txt)",
+      "homepage": "https://easylist.to/",
+      "url": "https://raw.githubusercontent.com/easylist/easylist/master/easyprivacy/easyprivacy_trackingservers_admiral.txt",
+      "format": "adblock",
+      "license": "CC BY-SA 3.0",
+      "copyright": "The EasyList authors (https://easylist.to/)",
+      "min_count": 1000,
+      "exceptions": [
+        "https://raw.githubusercontent.com/easylist/easylist/master/easylist/easylist_allowlist.txt",
+        "https://raw.githubusercontent.com/easylist/easylist/master/easyprivacy/easyprivacy_allowlist.txt",
+        "https://raw.githubusercontent.com/easylist/easylist/master/easyprivacy/easyprivacy_allowlist_international.txt"
+      ]
+    },
+    {
+      "id": "easyprivacy-mining",
+      "name": "EasyPrivacy (easyprivacy_trackingservers_mining.txt)",
+      "homepage": "https://easylist.to/",
+      "url": "https://raw.githubusercontent.com/easylist/easylist/master/easyprivacy/easyprivacy_trackingservers_mining.txt",
+      "format": "adblock",
+      "license": "CC BY-SA 3.0",
+      "copyright": "The EasyList authors (https://easylist.to/)",
+      "min_count": 10,
+      "exceptions": [
+        "https://raw.githubusercontent.com/easylist/easylist/master/easylist/easylist_allowlist.txt",
+        "https://raw.githubusercontent.com/easylist/easylist/master/easyprivacy/easyprivacy_allowlist.txt",
+        "https://raw.githubusercontent.com/easylist/easylist/master/easyprivacy/easyprivacy_allowlist_international.txt"
+      ]
     }
   ],
   "own_block": "custom/block.txt",
-  "own_allow": "custom/allow.txt"
+  "own_allow": "custom/allow.txt",
+  "own_hold": "custom/hold.txt",
+  "must_pass": "custom/must-pass.txt"
 }

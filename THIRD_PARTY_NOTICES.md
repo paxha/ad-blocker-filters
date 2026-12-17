@@ -1,9 +1,21 @@
 # Third-party notices
 
-Ad Blocker's DNS block list includes domains from the projects below. Each is
-used under the MIT licence, and its copyright and permission notice is
-reproduced here as that licence requires. The same notices are repeated at
-the top of every published `domains.txt`.
+Ad Blocker's DNS block list includes domains from the projects below. The
+same notices are repeated at the top of every published `domains.txt`.
+
+## EasyList and EasyPrivacy
+
+https://easylist.to/ (source: https://github.com/easylist/easylist)
+
+By The EasyList authors (https://easylist.to/), used under the Creative Commons
+Attribution-ShareAlike 3.0 Unported licence:
+https://creativecommons.org/licenses/by-sa/3.0/
+
+Changes: only rules that block a whole domain are used, without the domains
+EasyList allows in some places and those in `custom/hold.txt`. The published
+`domains.txt` is shared under the same licence.
+
+The projects that follow are used under the MIT licence.
 
 ## anudeepND/blacklist
 
