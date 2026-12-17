@@ -9,11 +9,11 @@ https://github.com/easylist/easylist, and writes to dist/safari/:
   clean-social.json
   *.json.deflate           the same, compressed (raw DEFLATE): what the app
                            downloads
-  safari.json              the version, and the number of rules, size and
+  safari.json              the release number and version, and the number of rules, size and
                            SHA-256 of each compressed list
 
-Nothing is published when the result looks wrong: a list is outside its usual
-size, changed far more than usual since the previous release, or would stop a
+Nothing is published when the result looks wrong: a list is much too short, all
+together are more than Safari accepts, one changed far more than usual since the previous release, or would stop a
 site in custom/must-pass.txt from opening.
 
 Usage:
@@ -30,19 +30,21 @@ import re
 import sys
 import zlib
 
-from build import HERE, read_own
+from build import HERE, next_release, read_own
 from safari import ads, clean_pages
 
 SCHEMA = 1
-# The fewest and most rules each list may have. The most add up to 69,000, so
-# customers have at least 6,000 rules for themselves under the app's 75,000.
-LIMITS = {
-    "blockerList": (30_000, 45_000),
-    "clean-cookies": (5_000, 12_000),
-    "clean-prompts": (1_500, 4_000),
-    "clean-newsletters": (1_500, 4_000),
-    "clean-social": (1_500, 4_000),
+# With fewer rules than this, something is wrong with a source.
+MINIMUM = {
+    "blockerList": 30_000,
+    "clean-cookies": 5_000,
+    "clean-prompts": 1_500,
+    "clean-newsletters": 1_500,
+    "clean-social": 1_500,
 }
+# Safari refuses more than 150,000 rules from one extension, all lists and the
+# customer's own rules together.
+MAX_TOTAL = 140_000
 MAX_CHANGE = 0.15
 
 
@@ -83,20 +85,23 @@ def main():
     parser.add_argument("--out", default=os.path.join(HERE, "dist", "safari"))
     args = parser.parse_args()
 
-    previous = {}
+    previous, before_manifest = {}, {}
     if args.previous and os.path.exists(args.previous):
         with open(args.previous, encoding="utf-8") as handle:
-            previous = json.load(handle)["lists"]
+            before_manifest = json.load(handle)
+        previous = before_manifest["lists"]
 
     lists = {"blockerList": ads.rules_for(os.path.join(args.folder, "easylist"))}
     for name in clean_pages.LISTS:
         lists[f"clean-{name}"] = clean_pages.rules_for(args.folder, name)
 
+    total = sum(len(rules) for rules in lists.values())
+    if total > MAX_TOTAL:
+        sys.exit(f"{total} rules is too close to what Safari accepts; nothing to publish")
     sites = sorted(read_own("custom/must-pass.txt"))
     for name, rules in lists.items():
-        low, high = LIMITS[name]
-        if not low <= len(rules) <= high:
-            sys.exit(f"{name}: {len(rules)} rules is outside {low} to {high}; nothing to publish")
+        if len(rules) < MINIMUM[name]:
+            sys.exit(f"{name}: only {len(rules)} rules; nothing to publish")
         before = previous.get(name, {}).get("rules")
         if before and abs(len(rules) - before) > before * MAX_CHANGE and not args.allow_big_change:
             sys.exit(f"{name}: {before} rules became {len(rules)}, far more change than usual; nothing to publish")
@@ -118,6 +123,9 @@ def main():
         manifest["lists"][name] = {"file": name + ".json.deflate", "rules": len(rules), "size": len(packed),
                                    "sha256": hashlib.sha256(packed).hexdigest()}
         print(f"{name}: {len(rules)} rules, {len(data)} bytes, {len(packed)} compressed")
+    changed = any(previous.get(name, {}).get("sha256") != entry["sha256"] for name, entry in manifest["lists"].items())
+    manifest["release"] = next_release(before_manifest, changed)
+    print(f"Release {manifest['release']}: " + ("changed" if changed else "nothing changed"))
     with open(os.path.join(args.out, "safari.json"), "w", encoding="utf-8") as handle:
         json.dump(manifest, handle, indent=2)
         handle.write("\n")

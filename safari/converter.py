@@ -20,9 +20,8 @@ import re
 import sys
 from collections import OrderedDict, defaultdict
 
-# Apple has raised the per-extension limit over the years, but large lists
-# still fail to compile on some devices, so stay well under the old 50,000.
-MAX_RULES = 50000
+# Safari refuses a longer list from one extension.
+MAX_RULES = 150000
 SELECTORS_PER_RULE = 250
 
 # `||example.com` -> any scheme, the domain or any subdomain of it.

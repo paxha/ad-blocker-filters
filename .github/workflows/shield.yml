@@ -37,7 +37,15 @@ jobs:
       # Stops without publishing if a source looks wrong or a well-known site
       # would be blocked.
       - name: Build
-        run: python3 build_threats.py
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          args=()
+          if gh release view shield >/dev/null 2>&1; then
+            gh release download shield --pattern threats.json --dir previous
+            args+=(--previous previous/threats.json)
+          fi
+          python3 build_threats.py "${args[@]}"
 
       - name: Publish
         env:
@@ -51,3 +59,4 @@ jobs:
           # The list first, so its description never arrives before it.
           gh release upload shield dist/threats.bin --clobber
           gh release upload shield dist/threats.json --clobber
+          gh release edit shield --title "Scam Shield list v$(jq -r .release dist/threats.json)"

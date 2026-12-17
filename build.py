@@ -142,6 +142,16 @@ def popular_domains():
     return {line.split(",", 1)[1] for line in lines}
 
 
+def next_release(previous, changed):
+    """The number the app shows, for the lists that are replaced in place: one
+    higher than the previous manifest's whenever the list changed."""
+    number = previous.get("release")
+    if number is None:
+        return "1.0.1" if previous else "1.0.0"
+    major, minor, patch = number.split(".")
+    return f"{major}.{minor}.{int(patch) + changed}"
+
+
 def read_own(path):
     with open(os.path.join(HERE, path), encoding="utf-8") as handle:
         return parse(handle.read(), "domains")

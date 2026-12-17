@@ -69,3 +69,4 @@ jobs:
           # The lists first, so their description never arrives before them.
           gh release upload safari dist/safari/*.deflate --clobber
           gh release upload safari dist/safari/safari.json --clobber
+          gh release edit safari --title "Safari lists v$(jq -r .release dist/safari/safari.json)"

@@ -104,8 +104,13 @@ list for ads, and from version 4.4 four for Clean Pages (cookie pop-ups, app and
 notification prompts, newsletter boxes, social and chat buttons). They are
 rebuilt every Monday and replace the files in the release named `safari`, also
 a pre-release. Nothing is published unless WebKit, Safari's engine, accepts
-every list, the sites in `custom/must-pass.txt` still open, and the lists are
-close to their usual size.
+every list, the sites in `custom/must-pass.txt` still open, and no list changed
+by more than 15%. All of EasyList that Safari can express goes in; the only limit
+is Safari's own, 150,000 rules for one app.
+
+The number of a list, like v1.0.4, is in the title of its release and in
+`release` in its JSON file. It goes up by one whenever the list changes, and the
+app shows it under Help > Filter Lists.
 
 ## Credits and licence
 

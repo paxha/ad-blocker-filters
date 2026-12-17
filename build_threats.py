@@ -8,7 +8,7 @@ Reads the sources in threat-sources.json and writes to dist/:
                 of lowercase domain names, little-endian, sorted. An entry
                 covers the domain and every name under it. Hashes keep the
                 file small enough for the app to map without loading it.
-  threats.json  the version (a UTC timestamp), and the number of entries, size and
+  threats.json  the release number, the version (a UTC timestamp), and the number of entries, size and
                 SHA-256 of threats.bin
 
 Reported addresses are often pages on a service everyone uses, so a name is
@@ -23,7 +23,7 @@ The popular-sites list (Tranco) and the Public Suffix List are only used here
 to decide what to leave out. Neither is included in what is published.
 
 Usage:
-  python3 build_threats.py [--cache DIR] [--out dist]
+  python3 build_threats.py [--previous threats.json] [--cache DIR] [--out dist]
 """
 
 import argparse
@@ -37,7 +37,7 @@ import sys
 import urllib.request
 import zipfile
 
-from build import HERE, clean, parse
+from build import HERE, clean, next_release, parse
 
 TRANCO = "https://tranco-list.eu/top-1m.csv.zip"
 PSL = "https://publicsuffix.org/list/public_suffix_list.dat"
@@ -112,6 +112,7 @@ def parents(name):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--cache")
+    parser.add_argument("--previous", help="threats.json of the previous release, for the next number")
     parser.add_argument("--out", default=os.path.join(HERE, "dist"))
     args = parser.parse_args()
 
@@ -166,6 +167,16 @@ def main():
         "list": {"name": "threats.bin", "entries": len(hashes), "size": len(data),
                  "sha256": hashlib.sha256(data).hexdigest()},
     }
+    previous = {}
+    if args.previous and os.path.exists(args.previous):
+        with open(args.previous, encoding="utf-8") as handle:
+            previous = json.load(handle)
+    changed = previous.get("list", {}).get("sha256") != manifest["list"]["sha256"]
+    manifest["release"] = next_release(previous, changed)
+    if not changed:
+        # The app downloads the list whenever this is higher.
+        manifest["version"] = previous["version"]
+    print(f"Release {manifest['release']}: " + ("changed" if changed else "nothing changed"))
     with open(os.path.join(args.out, "threats.json"), "w", encoding="utf-8") as handle:
         json.dump(manifest, handle, indent=2)
         handle.write("\n")
