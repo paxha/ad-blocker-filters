@@ -109,8 +109,9 @@ by more than 15%. All of EasyList that Safari can express goes in; the only limi
 is Safari's own, 150,000 rules for one app.
 
 The number of a list, like v1.0.4, is in the title of its release and in
-`release` in its JSON file. It goes up by one whenever the list changes, and the
-app shows it under Help > Filter Lists.
+`release` in its JSON file. It goes up by one whenever that list changes, and the
+app shows it under Help > Filter Lists. Safari's ad list and the Clean Pages lists
+are in one release but have separate numbers.
 
 ## Credits and licence
 

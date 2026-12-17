@@ -123,9 +123,17 @@ def main():
         manifest["lists"][name] = {"file": name + ".json.deflate", "rules": len(rules), "size": len(packed),
                                    "sha256": hashlib.sha256(packed).hexdigest()}
         print(f"{name}: {len(rules)} rules, {len(data)} bytes, {len(packed)} compressed")
-    changed = any(previous.get(name, {}).get("sha256") != entry["sha256"] for name, entry in manifest["lists"].items())
-    manifest["release"] = next_release(before_manifest, changed)
-    print(f"Release {manifest['release']}: " + ("changed" if changed else "nothing changed"))
+    # Safari's ad list has a number of its own; the Clean Pages lists share one.
+    for title, names in (("Safari", ["blockerList"]),
+                         ("Clean Pages", [name for name in manifest["lists"] if name != "blockerList"])):
+        changed = any(previous.get(name, {}).get("sha256") != manifest["lists"][name]["sha256"] for name in names)
+        # Both had the manifest's number before they were counted apart.
+        number = previous.get(names[0], {}).get("release", before_manifest.get("release"))
+        release = next_release({"release": number} if before_manifest else {}, changed)
+        for name in names:
+            manifest["lists"][name]["release"] = release
+        print(f"{title} {release}: " + ("changed" if changed else "nothing changed"))
+    manifest["release"] = manifest["lists"]["blockerList"]["release"]
     with open(os.path.join(args.out, "safari.json"), "w", encoding="utf-8") as handle:
         json.dump(manifest, handle, indent=2)
         handle.write("\n")

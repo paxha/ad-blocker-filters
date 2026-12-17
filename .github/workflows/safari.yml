@@ -70,7 +70,7 @@ jobs:
           gh release upload safari dist/safari/*.deflate --clobber
           gh release upload safari dist/safari/safari.json --clobber
           # Only the name people see, so it's no reason to fail.
-          title="Safari lists v$(jq -r .release dist/safari/safari.json)"
+          title="$(jq -r '"Safari v\(.lists.blockerList.release), Clean Pages v\(.lists["clean-cookies"].release)"' dist/safari/safari.json)"
           for attempt in 1 2 3; do
             if gh release edit safari --title "$title"; then exit 0; fi
             sleep 10
