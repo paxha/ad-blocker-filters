@@ -1,0 +1,71 @@
+# Rebuilds the lists for Ad Blocker's Safari extension from EasyList every
+# Monday and publishes them in the release named "safari":
+#
+#   safari.json      the version, and the SHA-256 of each list (the app reads
+#                    this once a day)
+#   *.json.deflate   the lists, compressed; the app downloads the ones that
+#                    changed
+#
+# That release is marked as a pre-release, so it never becomes the "latest"
+# one, which every version of the app reads the ad list from.
+
+name: Safari lists
+
+on:
+  schedule:
+    - cron: "7 3 * * 1"   # Monday 8:07 in Pakistan
+  workflow_dispatch:
+    inputs:
+      allow_big_change:
+        description: "I looked at the changes: publish them even if they are large"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: safari
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: macos-latest   # for WebKit
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch EasyList
+        run: git clone --quiet --depth 1 https://github.com/easylist/easylist "$RUNNER_TEMP/easylist"
+
+      # This and the next step stop without publishing if something looks
+      # wrong. GitHub then emails the owner, and the apps keep their lists.
+      - name: Build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ALLOW_BIG_CHANGE: ${{ inputs.allow_big_change }}
+        run: |
+          args=("$RUNNER_TEMP/easylist")
+          if gh release view safari >/dev/null 2>&1; then
+            gh release download safari --pattern safari.json --dir previous
+            args+=(--previous previous/safari.json)
+          fi
+          if [ "$ALLOW_BIG_CHANGE" = "true" ]; then args+=(--allow-big-change); fi
+          python3 build_safari.py "${args[@]}"
+
+      - name: Check with Safari's engine
+        run: swift safari/check.swift dist/safari
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view safari >/dev/null 2>&1; then
+            gh release create safari --prerelease --target "$GITHUB_SHA" \
+              --title "Safari lists" \
+              --notes "Rebuilt every Monday from EasyList (https://easylist.to/), by The EasyList authors, and shared under CC BY-SA 3.0. The app downloads them from here."
+          fi
+          # The lists first, so their description never arrives before them.
+          gh release upload safari dist/safari/*.deflate --clobber
+          gh release upload safari dist/safari/safari.json --clobber

@@ -1,0 +1,69 @@
+! Ad Blocker starter filters, written by Smart Daddy.
+! Adblock Plus syntax; build_safari.py puts these ahead of EasyList's.
+!
+! Ad networks. DNS filtering already blocks most of these when protection is
+! on; repeating them here keeps Safari clean when the VPN is off.
+||doubleclick.net^
+||googlesyndication.com^
+||googleadservices.com^
+||adservice.google.com^
+||pagead2.googlesyndication.com^
+||amazon-adsystem.com^
+||adnxs.com^
+||criteo.com^
+||criteo.net^
+||pubmatic.com^
+||rubiconproject.com^
+||openx.net^
+||taboola.com^$third-party
+||outbrain.com^$third-party
+||adsrvr.org^
+||moatads.com^
+||scorecardresearch.com^
+||quantserve.com^
+||33across.com^
+||sharethrough.com^
+||smartadserver.com^
+||yieldmo.com^
+||media.net^$third-party
+||popads.net^
+||propellerads.com^
+||adsterra.com^
+||mgid.com^$third-party
+||revcontent.com^
+||zedo.com^
+!
+! Ad paths served from a site's own domain, which DNS can't separate from
+! the content.
+/ads/banner/*$image,subdocument
+/adframe.$subdocument
+/advertisement/*$image,script
+/pagead/js/adsbygoogle.js
+/prebid.js$script
+/prebid.min.js$script
+/gpt.js$script,third-party
+!
+! Empty ad boxes left behind on pages.
+##ins.adsbygoogle
+##.adsbygoogle
+##[id^="div-gpt-ad"]
+##[id^="google_ads_iframe"]
+##[data-ad-slot]
+##[data-google-query-id]
+##amp-ad
+##amp-embed[type="taboola"]
+##.ad-banner
+##.ad-container
+##.ad-slot
+##.ad-wrapper
+##.ad-unit
+##.advertisement
+##.sponsored-ad
+###ad-banner
+###ad-container
+###taboola-below-article-thumbnails
+##.trc_related_container
+##.OUTBRAIN
+##div[id^="taboola-"]
+##iframe[src*="doubleclick.net"]
+##a[href^="https://ad.doubleclick.net/"]

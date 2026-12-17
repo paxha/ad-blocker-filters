@@ -128,6 +128,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          for workflow in release.yml shield.yml; do
+          for workflow in release.yml shield.yml safari.yml; do
             gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/$workflow/enable"
           done

@@ -15,6 +15,10 @@ Changes: only rules that block a whole domain are used, without the domains
 EasyList allows in some places and those in `custom/hold.txt`. The published
 `domains.txt` is shared under the same licence.
 
+The Safari lists (`blockerList.json`, `clean-*.json`) are also adapted from
+EasyList, EasyList Cookie List and Fanboy's annoyance lists by the same authors,
+converted to Safari's format, and shared under the same licence.
+
 The projects that follow are used under the MIT licence.
 
 ## anudeepND/blacklist

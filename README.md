@@ -22,6 +22,8 @@ here updates every installed copy of the app within a few hours.
 | `.github/workflows/release.yml` | Runs `build.py` and publishes a release every Monday, or when a version tag is pushed. |
 | `threat-sources.json`, `build_threats.py` | The sources and build script of the Scam Shield list. |
 | `.github/workflows/shield.yml` | Rebuilds and publishes the Scam Shield list every day. |
+| `build_safari.py`, `safari/` | Build and check the lists for the Safari extension. |
+| `.github/workflows/safari.yml` | Rebuilds and publishes the Safari lists every Monday. |
 | `LICENSE` | MIT licence for this repository. |
 | `THIRD_PARTY_NOTICES.md` | The licences of the upstream lists. |
 
@@ -95,11 +97,22 @@ popular site is never blocked by mistake. The `shield` release is a
 pre-release and must stay one: every version of the app reads the ad list from
 the *latest* release.
 
+## Safari lists
+
+The app's Safari extension takes its own kind of rules, made from EasyList: one
+list for ads, and from version 4.4 four for Clean Pages (cookie pop-ups, app and
+notification prompts, newsletter boxes, social and chat buttons). They are
+rebuilt every Monday and replace the files in the release named `safari`, also
+a pre-release. Nothing is published unless WebKit, Safari's engine, accepts
+every list, the sites in `custom/must-pass.txt` still open, and the lists are
+close to their usual size.
+
 ## Credits and licence
 
 The code and our own entries are released under the [MIT licence](LICENSE).
 The published `domains.txt` is adapted from EasyList, so from version 1.0.1 it
 is shared under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
+So are the Safari lists.
 
 It includes domains from [EasyList and EasyPrivacy](https://easylist.to/), by
 The EasyList authors, used under CC BY-SA 3.0, and from these projects, each
