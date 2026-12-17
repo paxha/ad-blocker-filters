@@ -1,0 +1,20 @@
+{
+  "sources": [
+    {
+      "name": "Phishing-Database/Phishing.Database",
+      "url": "https://raw.githubusercontent.com/Phishing-Database/Phishing.Database/master/phishing-domains-ACTIVE.txt",
+      "format": "domains",
+      "minimum": 50000,
+      "licence": "MIT",
+      "copyright": "Copyright (c) 2018-2025 Mitchell Krog, Nissar Chababy and Phishing.Database Contributors"
+    },
+    {
+      "name": "durablenapkin/scamblocklist",
+      "url": "https://raw.githubusercontent.com/durablenapkin/scamblocklist/master/hosts.txt",
+      "format": "hosts",
+      "minimum": 500,
+      "licence": "MIT",
+      "copyright": "Copyright (c) 2019 durablenapkin"
+    }
+  ]
+}

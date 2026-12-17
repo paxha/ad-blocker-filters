@@ -1,0 +1,53 @@
+# Rebuilds the scam and phishing list behind Scam Shield every day and
+# publishes it in the release named "shield":
+#
+#   threats.json  the version and the SHA-256 of the list (the app reads this
+#                 once a day)
+#   threats.bin   the list itself, downloaded only when threats.json is newer
+#
+# That release is marked as a pre-release, so it never becomes the "latest"
+# one, which every version of the app reads the ad list from.
+
+name: Scam Shield list
+
+on:
+  schedule:
+    - cron: "23 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: shield
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # Stops without publishing if a source looks wrong or a well-known site
+      # would be blocked.
+      - name: Build
+        run: python3 build_threats.py
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view shield >/dev/null 2>&1; then
+            gh release create shield --prerelease --target "$GITHUB_SHA" \
+              --title "Scam Shield list" \
+              --notes "Rebuilt every day. The app downloads it from here."
+          fi
+          # The list first, so its description never arrives before it.
+          gh release upload shield dist/threats.bin --clobber
+          gh release upload shield dist/threats.json --clobber

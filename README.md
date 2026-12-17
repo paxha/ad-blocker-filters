@@ -18,6 +18,8 @@ here updates every installed copy of the app within a few hours.
 | `custom/allow.txt` | Our own entries: domains that must never be blocked. |
 | `build.py` | Fetches the sources, checks and de-duplicates every entry, and writes `dist/domains.txt` and `dist/version.json`. |
 | `.github/workflows/release.yml` | Runs `build.py` and publishes a release when a version tag is pushed. |
+| `threat-sources.json`, `build_threats.py` | The sources and build script of the Scam Shield list. |
+| `.github/workflows/shield.yml` | Rebuilds and publishes the Scam Shield list every day. |
 | `LICENSE` | MIT licence for this repository. |
 | `THIRD_PARTY_NOTICES.md` | The licences of the upstream lists. |
 
@@ -71,6 +73,16 @@ python3 build.py --version 1.0.1
 # writes dist/domains.txt and dist/version.json
 ```
 
+## Scam Shield list
+
+Version 4.4 of the app also blocks known phishing and scam sites. That list is
+rebuilt every day and replaces the files in the release named `shield`:
+`threats.json` (version, size and SHA-256) and `threats.bin` (sorted 64-bit
+hashes of the domains). Sites in the Tranco top million are left out, so a
+popular site is never blocked by mistake. The `shield` release is a
+pre-release and must stay one: every version of the app reads the ad list from
+the *latest* release.
+
 ## Credits and licence
 
 This repository is released under the [MIT licence](LICENSE).
@@ -81,5 +93,10 @@ The list includes domains from these projects, each used under the MIT licence
 - [anudeepND/blacklist](https://github.com/anudeepND/blacklist): Copyright (c) 2018 Anudeep ND
 - [Perflyst/PiHoleBlocklist](https://github.com/Perflyst/PiHoleBlocklist): Copyright (c) 2018 Perflyst
 - [AdguardTeam/cname-trackers](https://github.com/AdguardTeam/cname-trackers): Copyright 2021 Adguard Software Ltd
+
+The Scam Shield list is made from these, also under the MIT licence:
+
+- [Phishing-Database/Phishing.Database](https://github.com/Phishing-Database/Phishing.Database): Copyright (c) 2018-2025 Mitchell Krog, Nissar Chababy and contributors
+- [durablenapkin/scamblocklist](https://github.com/durablenapkin/scamblocklist): Copyright (c) 2019 durablenapkin
 
 Found a domain that should be blocked, or a site that broke? Open an issue.
