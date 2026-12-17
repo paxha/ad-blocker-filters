@@ -69,4 +69,10 @@ jobs:
           # The lists first, so their description never arrives before them.
           gh release upload safari dist/safari/*.deflate --clobber
           gh release upload safari dist/safari/safari.json --clobber
-          gh release edit safari --title "Safari lists v$(jq -r .release dist/safari/safari.json)"
+          # Only the name people see, so it's no reason to fail.
+          title="Safari lists v$(jq -r .release dist/safari/safari.json)"
+          for attempt in 1 2 3; do
+            if gh release edit safari --title "$title"; then exit 0; fi
+            sleep 10
+          done
+          echo "::warning::The lists are published, but the release couldn't be renamed to $title."

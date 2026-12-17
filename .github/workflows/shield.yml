@@ -59,4 +59,10 @@ jobs:
           # The list first, so its description never arrives before it.
           gh release upload shield dist/threats.bin --clobber
           gh release upload shield dist/threats.json --clobber
-          gh release edit shield --title "Scam Shield list v$(jq -r .release dist/threats.json)"
+          # Only the name people see, so it's no reason to fail.
+          title="Scam Shield list v$(jq -r .release dist/threats.json)"
+          for attempt in 1 2 3; do
+            if gh release edit shield --title "$title"; then exit 0; fi
+            sleep 10
+          done
+          echo "::warning::The lists are published, but the release couldn't be renamed to $title."
