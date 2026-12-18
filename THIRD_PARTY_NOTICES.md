@@ -70,3 +70,11 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
+## malware-filter/urlhaus-filter
+
+https://gitlab.com/malware-filter/urlhaus-filter (file `urlhaus-filter-hosts.txt`)
+
+Domains that spread malware, from URLhaus by abuse.ch (https://urlhaus.abuse.ch/),
+prepared by the urlhaus-filter project. Both are released under Creative Commons
+Zero v1.0 Universal (public domain): https://creativecommons.org/publicdomain/zero/1.0/
+Used in the Scam Shield list. This project is not endorsed by abuse.ch.

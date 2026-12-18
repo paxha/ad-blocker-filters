@@ -124,8 +124,9 @@ used under the MIT licence
 
 - [AdguardTeam/cname-trackers](https://github.com/AdguardTeam/cname-trackers): Copyright 2021 Adguard Software Ltd
 
-The Scam Shield list is made from these, also under the MIT licence:
+The Scam Shield list is made from these:
 
-- [Phishing-Database/Phishing.Database](https://github.com/Phishing-Database/Phishing.Database): Copyright (c) 2018-2025 Mitchell Krog, Nissar Chababy and contributors
+- Scams and phishing: [Phishing-Database/Phishing.Database](https://github.com/Phishing-Database/Phishing.Database), MIT licence, Copyright (c) 2018-2025 Mitchell Krog, Nissar Chababy and contributors
+- Malware: [URLhaus](https://urlhaus.abuse.ch/) by abuse.ch, through [malware-filter/urlhaus-filter](https://gitlab.com/malware-filter/urlhaus-filter), both CC0 (public domain)
 
 Found a domain that should be blocked, or a site that broke? Open an issue.
