@@ -122,13 +122,10 @@ The EasyList authors, used under CC BY-SA 3.0, and from these projects, each
 used under the MIT licence
 (full texts in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)):
 
-- [anudeepND/blacklist](https://github.com/anudeepND/blacklist): Copyright (c) 2018 Anudeep ND
-- [Perflyst/PiHoleBlocklist](https://github.com/Perflyst/PiHoleBlocklist): Copyright (c) 2018 Perflyst
 - [AdguardTeam/cname-trackers](https://github.com/AdguardTeam/cname-trackers): Copyright 2021 Adguard Software Ltd
 
 The Scam Shield list is made from these, also under the MIT licence:
 
 - [Phishing-Database/Phishing.Database](https://github.com/Phishing-Database/Phishing.Database): Copyright (c) 2018-2025 Mitchell Krog, Nissar Chababy and contributors
-- [durablenapkin/scamblocklist](https://github.com/durablenapkin/scamblocklist): Copyright (c) 2019 durablenapkin
 
 Found a domain that should be blocked, or a site that broke? Open an issue.
