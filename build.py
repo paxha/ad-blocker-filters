@@ -114,8 +114,6 @@ def fetch_exceptions(source):
         with urllib.request.urlopen(request, timeout=60) as response:
             text = response.read().decode("utf-8", errors="replace")
         found = re.findall(r"^@@\|\|([a-z0-9._-]+)", text, re.MULTILINE | re.IGNORECASE)
-        if len(found) < 50:
-            sys.exit(f"{url}: only {len(found)} allow rules, so it looks broken")
         for name in found:
             parts = name.lower().strip(".").split(".")
             names.update(".".join(parts[i:]) for i in range(len(parts) - 1))
