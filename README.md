@@ -17,7 +17,6 @@ here updates every installed copy of the app within a few hours.
 | `custom/block.txt` | Our own entries: domains to block. |
 | `custom/allow.txt` | Our own entries: domains that must never be blocked. |
 | `custom/hold.txt` | Domains EasyList and EasyPrivacy may not add, because blocking them breaks something. |
-| `custom/must-pass.txt` | Sites that must always work. A list that would block one is never published. |
 | `build.py` | Fetches the sources, checks and de-duplicates every entry, and writes `dist/domains.txt` and `dist/version.json`. |
 | `.github/workflows/release.yml` | Runs `build.py` and publishes a release every Monday, or when a version tag is pushed. |
 | `threat-sources.json`, `build_threats.py` | The sources and build script of the Scam Shield list. |
@@ -45,12 +44,11 @@ it covers the domain and all its subdomains.
 ## Weekly releases
 
 Every Monday the **Release list** action rebuilds the list from its sources
-and, if anything changed, publishes it with the next version number. It stops
-without publishing when a source looks broken, a site in
-`custom/must-pass.txt` would be blocked, or more than 15% of the list changed.
-A newly listed domain among the 5,000 most visited is left out and named in the
-release notes. To accept either, look at the changes and run the action by hand
-with "publish them even if they are large" ticked.
+and, if anything changed, publishes it with the next version number. The only
+check is that the app can use the list: every entry must be a valid domain, and
+the list must stay within what the app accepts (1,000 to 1,000,000 domains,
+20 MB). If it can't, or a source can't be downloaded, nothing is published and
+the app keeps the list it has.
 
 ## Publishing a new version by hand
 
@@ -104,8 +102,7 @@ list for ads, and from version 4.4 four for Clean Pages (cookie pop-ups, app and
 notification prompts, newsletter boxes, social and chat buttons). They are
 rebuilt every Monday and replace the files in the release named `safari`, also
 a pre-release. Nothing is published unless WebKit, Safari's engine, accepts
-every list, the sites in `custom/must-pass.txt` still open, and no list changed
-by more than 15%. All of EasyList that Safari can express goes in; the only limit
+every list and each stays within what the app accepts. All of EasyList that Safari can express goes in; the only limit
 is Safari's own, 150,000 rules for one app.
 
 The number of a list, like v1.0.4, is in the title of its release and in

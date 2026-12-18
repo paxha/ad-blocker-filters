@@ -16,10 +16,6 @@ on:
     - cron: "7 3 * * 1"   # Monday 8:07 in Pakistan
   workflow_dispatch:
     inputs:
-      allow_big_change:
-        description: "I looked at the changes: publish them even if they are large"
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -39,19 +35,18 @@ jobs:
       - name: Fetch EasyList
         run: git clone --quiet --depth 1 https://github.com/easylist/easylist "$RUNNER_TEMP/easylist"
 
-      # This and the next step stop without publishing if something looks
-      # wrong. GitHub then emails the owner, and the apps keep their lists.
+      # This and the next step stop without publishing only if the app or
+      # Safari couldn't use the lists. GitHub then emails the owner, and the
+      # apps keep their lists.
       - name: Build
         env:
           GH_TOKEN: ${{ github.token }}
-          ALLOW_BIG_CHANGE: ${{ inputs.allow_big_change }}
         run: |
           args=("$RUNNER_TEMP/easylist")
           if gh release view safari >/dev/null 2>&1; then
             gh release download safari --pattern safari.json --dir previous
             args+=(--previous previous/safari.json)
           fi
-          if [ "$ALLOW_BIG_CHANGE" = "true" ]; then args+=(--allow-big-change); fi
           python3 build_safari.py "${args[@]}"
 
       - name: Check with Safari's engine

@@ -42,14 +42,10 @@ from build import HERE, clean, next_release, parse
 TRANCO = "https://tranco-list.eu/top-1m.csv.zip"
 PSL = "https://publicsuffix.org/list/public_suffix_list.dat"
 POPULAR = 1_000_000
-# Outside this range something is wrong with a source, so publish nothing.
+# The app refuses a list with fewer entries, or a file over 8 MB (8 bytes a
+# hash plus an 8-byte header), so one is never published.
 MIN_ENTRIES = 50_000
-MAX_ENTRIES = 600_000
-# Names that must never end up in the list, whatever the sources say.
-MUST_PASS = ["google.com", "www.google.com", "docs.google.com", "apple.com", "icloud.com", "github.com",
-             "facebook.com", "www.paypal.com", "whatsapp.com", "wa.me", "bit.ly", "t.co", "amazon.com",
-             "microsoft.com", "login.microsoftonline.com", "weebly.com", "github.io", "netflix.com",
-             "adblock.smart-daddy.com", "cloudflare-dns.com", "dns.google"]
+MAX_ENTRIES = (8 * 1024 * 1024 - 8) // 8
 
 
 def fetch(url, cache):
@@ -121,8 +117,6 @@ def main():
     names = set()
     for source in sources:
         found = parse(fetch(source["url"], args.cache).decode("utf-8", "replace"), source["format"])
-        if len(found) < source["minimum"]:
-            sys.exit(f"{source['name']}: only {len(found)} domains; nothing written.")
         print(f"{source['name']}: {len(found)} domains")
         names |= found
 
@@ -150,11 +144,8 @@ def main():
     # A parent entry already covers these.
     kept = {name for name in kept if not any(parent in kept for parent in parents(name)[1:])}
 
-    for name in MUST_PASS:
-        if any(parent in kept for parent in parents(name)):
-            sys.exit(f"{name} would be blocked; nothing written.")
     if not MIN_ENTRIES <= len(kept) <= MAX_ENTRIES:
-        sys.exit(f"{len(kept)} entries is outside the expected range; nothing written.")
+        sys.exit(f"{len(kept)} entries is outside what the app accepts; nothing written.")
 
     hashes = sorted({fnv1a(name) for name in kept})
     data = b"ABT1" + struct.pack("<I", len(hashes)) + struct.pack(f"<{len(hashes)}Q", *hashes)
