@@ -42,7 +42,7 @@ under the MIT licence.
 
 ## Phishing-Database/Phishing.Database
 
-https://github.com/Phishing-Database/Phishing.Database (file `phishing-domains-ACTIVE.txt`)
+https://github.com/Phishing-Database/Phishing.Database (file `phishing-domains-ACTIVE.txt`, downloaded from https://phish.co.za/latest/)
 
 ```
 MIT License
